@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Almuerzo Líderes de Revenue · Madrid</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:       #1A1A1A;
+    --muted:     #6B6B6B;
+    --faint:     #9A9A9A;
+    --rule:      #E4E1DC;
+    --bg:        #F7F6F3;
+    --card:      #FFFFFF;
+    --accent:    #534AB7;
+    --acc-light: #EEEDFE;
+    --acc-deep:  #3C3489;
+    --radius:    10px;
+    --success:   #0F6E56;
+    --success-bg:#E1F5EE;
+  }
+
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1.25rem 5rem;
+  }
+
+  .shell { width: 100%; max-width: 540px; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+  }
+  .wordmark {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .event-tag { font-size: 11px; color: var(--accent); font-weight: 500; }
+
+  .hero { margin-bottom: 1.75rem; }
+  .eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 {
+    font-size: clamp(24px, 5vw, 32px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 0.85rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); font-weight: 400; }
+  .hero p { font-size: 14px; line-height: 1.7; color: var(--muted); }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 2rem;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 3px; flex: 1 1 120px; }
+  .meta-label { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .meta-value { font-size: 13px; font-weight: 500; color: var(--ink); }
+
+  .progress-wrap { margin-bottom: 2rem; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--faint);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .progress-bar { height: 3px; background: var(--rule); border-radius: 999px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .form-inner { display: flex; flex-direction: column; gap: 1.75rem; }
+
+  .q-block { display: flex; flex-direction: column; gap: 0.6rem; }
+  .q-num { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .q-text { font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 15px;
+    background: var(--card);
+    border: 2px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opt:hover { border-color: #B8B4E8; background: #FBFAFF; }
+  .opt.chosen { border-color: var(--accent); background: var(--acc-light); }
+
+  .ring {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border-radius: 50%;
+    border: 2px solid #C8C5E8;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: border-color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+  .opt.chosen .ring { border-color: var(--accent); background: var(--accent); }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .opt.chosen .dot { opacity: 1; }
+
+  .opt-text {
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.45;
+    padding-top: 2px;
+  }
+  .opt.chosen .opt-text { color: var(--acc-deep); font-weight: 500; }
+
+  .divider { border: none; border-top: 1px solid var(--rule); }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 400px) { .field-row { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+  .field-input {
+    padding: 12px 13px;
+    border: 2px solid var(--rule);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--card);
+    outline: none;
+    width: 100%;
+    -webkit-appearance: none;
+    transition: border-color 0.15s;
+  }
+  .field-input:focus { border-color: var(--accent); }
+  .field-input::placeholder { color: var(--faint); }
+
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    -webkit-appearance: none;
+    transition: background 0.15s, opacity 0.15s;
+    margin-top: 0.25rem;
+  }
+  .btn-submit:hover:not([disabled]) { background: var(--acc-deep); }
+  .btn-submit[disabled] { opacity: 0.35; cursor: not-allowed; }
+
+  .submit-note {
+    font-size: 12px;
+    color: var(--faint);
+    text-align: center;
+    line-height: 1.6;
+    margin-top: 0.6rem;
+  }
+
+  /* THANK YOU */
+  .thankyou {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem 0;
+    gap: 1rem;
+  }
+  .thankyou.show { display: flex; }
+  .ty-icon {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: var(--success-bg);
+    color: var(--success);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    font-weight: 600;
+  }
+  .ty-title { font-size: 28px; font-weight: 700; color: var(--ink); }
+  .ty-sub { font-size: 14px; color: var(--muted); line-height: 1.7; max-width: 360px; }
+
+  .ty-summary {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 0.25rem 1.25rem;
+    text-align: left;
+  }
+  .ty-row {
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ty-row:last-child { border-bottom: none; }
+  .ty-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+  .ty-val { font-size: 13px; font-weight: 500; color: var(--ink); }
+
+  .ty-contacts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 0.5rem; }
+  .cpill {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 15px;
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .cpill:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <span class="wordmark">Pressure Calibration</span>
+    <span class="event-tag">Madrid · Julio 2025</span>
+  </div>
+
+  <div class="hero">
+    <span class="eyebrow">Almuerzo — Líderes de Revenue</span>
+    <h1>Dos preguntas antes<br>de confirmar<em>.</em></h1>
+    <p>Menos de un minuto. Nos ayuda a elegir el día que mejor funciona y a orientar la conversación hacia lo que tienes en mente.</p>
+  </div>
+
+  <div class="meta">
+    <div class="meta-item">
+      <span class="meta-label">Hora</span>
+      <span class="meta-value">14:00 – 16:00</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Dónde</span>
+      <span class="meta-value">Restaurante Txistu, Madrid</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Sala</span>
+      <span class="meta-value">8 líderes de revenue</span>
+    </div>
+  </div>
+
+  <div id="formSection">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="pText">Completa los 4 campos para confirmar</span>
+        <span id="pPct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="pFill"></div>
+      </div>
+    </div>
+
+    <div class="form-inner">
+
+      <div class="q-block">
+        <span class="q-num">Pregunta 1 de 2</span>
+        <p class="q-text">¿Qué día te viene mejor?</p>
+        <div class="options" id="g1">
+          <div class="opt" data-group="g1" data-val="Martes 22 de julio">
+            <div class="ring"><div class="dot"></div></div>
+            <span class="opt-text">Martes 22 de julio</span>
+          </div>
+          <div class="opt" data-group="g1" data-val="Miércoles 23 de julio">
+            <div class="ring"><div class="dot"></div></div>
+            <span class="opt-text">Miércoles 23 de julio</span>
+          </div>
+          <div class="opt" data-group="g1" data-val="Jueves 24 de julio">
+            <div class="ring"><div class="dot"></div></div>
+            <span class="opt-text">Jueves 24 de julio</span>
+          </div>
+          <div class="opt" data-group="g1" data-val="Cualquier día me viene bien">
+            <div class="ring"><div class="dot"></div></div>
+            <span class="opt-text">Cualquier día me viene bien</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="q-block">
+        <span class="q-num">Pregunta 2 de 2</span>
+        <p class="q-text">¿Dónde sientes más presión ahora mismo desde el punto de vista comercial?</p>
+        <div class="options" id="g2">
+          <div class="opt" data-group="g2" data-val="Pipeline — no hay suficiente, o avanza demasiado lento">
+            <div class="ring"><div class="dot"></div></div>
+            <span class="opt-text">Pipeline — no hay suficiente, o avanza demasiado lento</span>
+          </div>
+          <div class="opt" data-group="g2" data-val="Rendimiento del equipo — capacidad, motivación o rotación">
+            <div class="ring"><div class="dot"></div></div>
+            <span class="opt-text">Rendimiento del equipo — capacidad, motivación o rotación</span>
+          </div>
+          <div class="opt" data-group="g2" data-val="Previsión — el gap entre lo que reporto y lo que creo">
+            <div class="ring"><div class="dot"></div></div>
+            <span class="opt-text">Previsión — el gap entre lo que reporto y lo que creo</span>
+          </div>
+          <div class="opt" data-group="g2" data-val="Dirección estratégica — cambia constantemente y la ejecución sufre">
+            <div class="ring"><div class="dot"></div></div>
+            <span class="opt-text">Dirección estratégica — cambia constantemente y la ejecución sufre</span>
+          </div>
+          <div class="opt" data-group="g2" data-val="Mi propio ancho de banda — soy el cuello de botella y lo sé">
+            <div class="ring"><div class="dot"></div></div>
+            <span class="opt-text">Mi propio ancho de banda — soy el cuello de botella y lo sé</span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="q-block">
+        <p class="q-text">Tus datos</p>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="fNombre">Nombre</label>
+            <input class="field-input" id="fNombre" type="text" placeholder="Tu nombre" autocomplete="name">
+          </div>
+          <div class="field">
+            <label class="field-label" for="fEmpresa">Empresa</label>
+            <input class="field-input" id="fEmpresa" type="text" placeholder="Tu empresa" autocomplete="organization">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <button class="btn-submit" id="btnConfirm" disabled>Confirmar asistencia</button>
+        <p class="submit-note">Sin secuencia de seguimiento. Solo el almuerzo, y una nota breve después si quieres que te presentemos a alguien del grupo.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="thankyou" id="tySection">
+    <div class="ty-icon">✓</div>
+    <p class="ty-title">Confirmado.</p>
+    <p class="ty-sub">Alex te enviará los detalles en cuanto se fije la fecha. Puedes escribirle directamente en cualquier momento.</p>
+    <div class="ty-summary" id="tySummary"></div>
+    <div class="ty-contacts">
+      <a class="cpill" href="https://wa.me/34690660128" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        WhatsApp Alex
+      </a>
+      <a class="cpill" href="https://www.linkedin.com/in/alex-cobos-50599618" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        Alex en LinkedIn
+      </a>
+      <a class="cpill" href="https://www.linkedin.com/in/elina-kadaja-9a755249" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        Elina en LinkedIn
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  var answers = { g1: null, g2: null };
+
+  // Attach click handlers via JS — no inline onclick
+  document.querySelectorAll('.opt').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var group = el.getAttribute('data-group');
+      var val   = el.getAttribute('data-val');
+      document.querySelectorAll('[data-group="' + group + '"]').forEach(function(o) {
+        o.classList.remove('chosen');
+      });
+      el.classList.add('chosen');
+      answers[group] = val;
+      updateProgress();
+    });
+  });
+
+  document.getElementById('fNombre').addEventListener('input', updateProgress);
+  document.getElementById('fEmpresa').addEventListener('input', updateProgress);
+  document.getElementById('btnConfirm').addEventListener('click', confirmAttendance);
+
+  function updateProgress() {
+    var nombre  = document.getElementById('fNombre').value.trim();
+    var empresa = document.getElementById('fEmpresa').value.trim();
+    var filled  = [answers.g1, answers.g2, nombre, empresa].filter(Boolean).length;
+    var pct     = Math.round((filled / 4) * 100);
+    document.getElementById('pFill').style.width = pct + '%';
+    document.getElementById('pPct').textContent  = pct + '%';
+    var left = 4 - filled;
+    document.getElementById('pText').textContent =
+      left === 0 ? '¡Listo para confirmar!' :
+      left === 1 ? 'Falta 1 campo' :
+      'Faltan ' + left + ' campos';
+    document.getElementById('btnConfirm').disabled = (filled < 4);
+  }
+
+  function confirmAttendance() {
+    var nombre  = document.getElementById('fNombre').value.trim();
+    var empresa = document.getElementById('fEmpresa').value.trim();
+
+    // Summary card
+    var rows = [
+      { l: 'Nombre',           v: nombre },
+      { l: 'Empresa',          v: empresa },
+      { l: 'Día preferido',    v: answers.g1 },
+      { l: 'Presión principal',v: answers.g2 },
+    ];
+    var html = rows.map(function(r) {
+      return '<div class="ty-row"><span class="ty-lbl">' + r.l + '</span><span class="ty-val">' + r.v + '</span></div>';
+    }).join('');
+    document.getElementById('tySummary').innerHTML = html;
+
+    // mailto
+    var body = 'Nueva confirmación — Almuerzo Líderes de Revenue, Madrid\n\n' +
+      'Nombre: '            + nombre    + '\n' +
+      'Empresa: '           + empresa   + '\n' +
+      'Día preferido: '     + answers.g1 + '\n' +
+      'Presión principal: ' + answers.g2 + '\n';
+    var subj = 'Confirmación almuerzo — ' + nombre;
+    window.location.href = 'mailto:alex@pressurecalibration.com?subject=' +
+      encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+
+    document.getElementById('pFill').style.width = '100%';
+    document.getElementById('formSection').style.display = 'none';
+    document.getElementById('tySection').classList.add('show');
+  }
+})();
+</script>
+</body>
+</html>
