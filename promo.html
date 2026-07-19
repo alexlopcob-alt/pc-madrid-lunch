@@ -62,7 +62,11 @@
   }
   #brand-block .mark { width: 300px; height: 210px; margin-bottom: 40px; }
   #brand-block .name { font-size: 96px; font-weight: 800; letter-spacing: 14px; line-height: 1.25; }
-  #brand-block .url  { margin-top: 46px; font-size: 40px; font-weight: 400; letter-spacing: 6px; color: #9fb597; }
+  #brand-block .tagline {
+    margin-top: 52px; font-size: 52px; font-weight: 700; letter-spacing: 16px;
+    color: #dff2a8; opacity: 0;
+  }
+  #brand-block .url  { margin-top: 40px; font-size: 40px; font-weight: 400; letter-spacing: 6px; color: #9fb597; }
 
   /* ---- Static ---- */
   #sc-static { background: #000; }
@@ -143,6 +147,7 @@
           </g>
         </svg>
         <div class="name">PRESSURE<br>CALIBRATION</div>
+        <div class="tagline" id="tagline">SHARE THE PRESSURE</div>
         <div class="url">pressurecalibration.io</div>
       </div>
     </div>
@@ -176,7 +181,7 @@
 
 <script>
 (function () {
-  var DUR = 54.0;
+  var DUR = 49.5;
   var CAPTURE = /[?&]capture=1/.test(location.search);
 
   /* ------------------------------------------------------------------ *
@@ -184,28 +189,33 @@
    * ------------------------------------------------------------------ */
 
   var VO = [
-    { t: 1.0,  text: "Have you ever dreamt of a better version of yourself?" },
-    { t: 7.8,  text: "More focused. More present. More in control." },
-    { t: 14.0, text: "You should try this new thing. It's called Pressure Calibration." },
-    { t: 20.5, text: "One single conversation unlocks what is already in you. Starting a new kind of leadership." },
-    { t: 28.0, text: "Releasing another version of yourself. The one who turns pressure into performance." },
-    { t: 35.0, text: "Remember. You are one. You can't escape from yourself. Everything comes from you." },
-    { t: 43.0, text: "This is simply the best version of yourself." },
-    { t: 47.0, text: "You just have to show up. Pressure Calibration." }
+    { t: 0.8,  text: "Have you ever dreamt of a better version of yourself?" },
+    { t: 6.4,  text: "Calmer. Sharper. More in control." },
+    { t: 11.0, text: "You should try this new thing. It's called Pressure Calibration. It changed my life." },
+    { t: 17.8, text: "No injection. No serum. One single conversation unlocks what's already in your DNA." },
+    { t: 24.8, text: "Separating the pressure, from the performance. Releasing the best version of yourself." },
+    { t: 32.0, text: "And remember: you are one. You can't escape from yourself. You don't need another you." },
+    { t: 39.2, text: "This is simply the best version of yourself." },
+    { t: 42.8, text: "You just have to share." },
+    { t: 45.3, text: "The pressure." }
   ];
 
   var CAPTIONS = [
-    { t0: 1.0,  t1: 7.2,  lines: ["Have you ever dreamt", "of a better version of yourself?"] },
-    { t0: 7.8,  t1: 13.2, lines: ["More focused. More present.", "More in control."] },
-    { t0: 14.0, t1: 19.8, lines: ["You should try this new thing.", "It's called Pressure Calibration."] },
-    { t0: 20.5, t1: 24.3, lines: ["One single conversation unlocks", "what's already in you."] },
-    { t0: 24.3, t1: 27.4, lines: ["Starting a new kind of leadership."] },
-    { t0: 28.0, t1: 31.1, lines: ["Releasing another version of yourself."] },
-    { t0: 31.1, t1: 34.4, lines: ["The one who turns pressure", "into performance."] },
-    { t0: 35.0, t1: 38.6, lines: ["Remember. You are one.", "You can't escape from yourself."] },
-    { t0: 38.6, t1: 41.8, lines: ["Everything comes from you."] },
-    { t0: 43.0, t1: 46.2, lines: ["This is simply", "the best version of yourself."] },
-    { t0: 47.0, t1: 50.9, lines: ["You just have to show up."] }
+    { t0: 0.8,  t1: 6.0,  lines: ["Have you ever dreamt", "of a better version of yourself?"] },
+    { t0: 6.4,  t1: 10.2, lines: ["Calmer. Sharper.", "More in control."] },
+    { t0: 11.0, t1: 13.4, lines: ["You should try this new thing."] },
+    { t0: 13.4, t1: 15.7, lines: ["It's called Pressure Calibration."] },
+    { t0: 15.7, t1: 17.6, lines: ["It changed my life."] },
+    { t0: 17.8, t1: 20.2, lines: ["No injection. No serum."] },
+    { t0: 20.2, t1: 24.3, lines: ["One single conversation unlocks", "what's already in your DNA."] },
+    { t0: 24.8, t1: 27.8, lines: ["Separating the pressure", "from the performance."] },
+    { t0: 27.8, t1: 31.0, lines: ["Releasing the best version of yourself."] },
+    { t0: 32.0, t1: 34.6, lines: ["And remember: you are one."] },
+    { t0: 34.6, t1: 36.6, lines: ["You can't escape from yourself."] },
+    { t0: 36.6, t1: 38.8, lines: ["You don't need another you."] },
+    { t0: 39.2, t1: 42.3, lines: ["This is simply", "the best version of yourself."] },
+    { t0: 42.8, t1: 44.7, lines: ["You just have to share."] },
+    { t0: 45.3, t1: 46.9, lines: ["The pressure."] }
   ];
 
   /* ------------------------------------------------------------------ *
@@ -218,6 +228,7 @@
   var glowmark = $('glowmark'), roomInner = $('room-inner');
   var orbA = $('orbA'), orbB = $('orbB'), bridge = $('bridge');
   var oneWord = $('one-word'), bestBlock = $('best-block'), brandBlock = $('brand-block');
+  var tagline = $('tagline');
   var captionsEl = $('captions'), overlay = $('overlay');
   var staticCanvas = $('static-canvas'), staticCtx = staticCanvas.getContext('2d');
 
@@ -244,9 +255,10 @@
    *  Render                                                             *
    * ------------------------------------------------------------------ */
 
+  var whiteIn = 10.6, blackIn = 31.6, staticIn = 47.2, staticOut = 48.8;
+
   function render(t) {
     /* -- scene visibility -- */
-    var whiteIn = 13.5, blackIn = 34.5, staticIn = 51.5, staticOut = 53.2;
     scDark.style.opacity   = (t < whiteIn) ? 1 : 0;
     scWhite.style.opacity  = (t >= whiteIn - 0.15 && t < blackIn) ? ramp(t, whiteIn - 0.15, whiteIn) : 0;
     scBlack.style.opacity  = (t >= blackIn && t < staticIn) ? 1 : 0;
@@ -264,19 +276,30 @@
     /* -- white room: orb life-cycle -- */
     if (t >= whiteIn - 0.2 && t < blackIn) {
       /* camera push-in during the "unlock" beat, back out for the split */
-      var cam = 1 + 0.5 * easeInOut(ramp(t, 20.0, 24.0)) - 0.5 * easeInOut(ramp(t, 26.0, 28.5));
+      var cam = 1 + 0.5 * easeInOut(ramp(t, 17.5, 21.5)) - 0.5 * easeInOut(ramp(t, 23.3, 25.3));
       roomInner.style.transform = 'scale(' + cam + ')';
       roomInner.style.transformOrigin = '50% 46%';
 
-      var pop = easeOut(ramp(t, 13.6, 14.5));                       // orb pops in
+      var pop = easeOut(ramp(t, 10.7, 11.6));                       // orb pops in
       var wob = 1 + 0.02 * Math.sin(t * 3.0);                       // idle breathing
-      var strain = 0.06 * easeInOut(ramp(t, 21.0, 26.5)) * (0.5 + 0.5 * Math.sin(t * 7.0)); // labour
-      var sep = 290 * easeInOut(ramp(t, 28.2, 31.5));               // mitosis separation
-      var settle = 1 - 0.12 * easeInOut(ramp(t, 28.2, 30.0));       // daughters slightly smaller
+      var strain = 0.06 * easeInOut(ramp(t, 18.0, 23.5)) * (0.5 + 0.5 * Math.sin(t * 7.0)); // labour
+      var sep = 290 * easeInOut(ramp(t, 24.6, 27.6));               // mitosis separation
+      var settle = 1 - 0.12 * easeInOut(ramp(t, 24.6, 26.4));       // daughters slightly smaller
 
-      var sA = pop * (wob + strain) * settle;
-      orbA.style.transform = 'translateX(' + (-sep) + 'px) scale(' + sA + ')';
-      orbB.style.transform = 'translateX(' + sep + 'px) scale(' + (sep > 2 ? sA : 0) + ')';
+      /* after the split, the pressure (left) drains and sinks away;
+         the best version (right) brightens and takes center */
+      var drain  = easeInOut(ramp(t, 27.8, 30.8));
+      var vanish = ramp(t, 29.5, 31.4);
+      var center = easeInOut(ramp(t, 28.6, 31.2));
+
+      var sA = pop * (wob + strain) * settle * (1 - 0.18 * drain);
+      orbA.style.transform = 'translate(' + (-sep) + 'px,' + (130 * drain) + 'px) scale(' + sA + ')';
+      orbA.style.filter = 'grayscale(' + drain + ') brightness(' + (1 - 0.32 * drain) + ')';
+      orbA.style.opacity = 1 - 0.9 * vanish;
+
+      var sB = (sep > 2 ? pop * (wob + strain) * settle * (1 + 0.3 * center) : 0);
+      orbB.style.transform = 'translateX(' + (sep * (1 - center)) + 'px) scale(' + sB + ')';
+      orbB.style.filter = 'brightness(' + (1 + 0.12 * center) + ')';
       orbB.style.opacity = sep > 2 ? 1 : 0;
 
       /* connecting bridge thins out as the cells part */
@@ -293,18 +316,19 @@
 
     /* -- black: ONE → THE BEST VERSION OF YOURSELF → brand -- */
     if (t >= blackIn && t < staticIn) {
-      var oneOn = t < 42.3;
-      var slam = 3.2 - 2.2 * easeOut(ramp(t, 34.5, 34.9));
-      var drift = 1 + 0.02 * (t - 35);
+      var oneOn = t < 38.9;
+      var slam = 3.2 - 2.25 * easeOut(ramp(t, 31.6, 32.0));
+      var drift = 1 + 0.007 * (t - 32);
       oneWord.style.opacity = oneOn ? 1 : 0;
       oneWord.style.transform = 'translate(-50%, -50%) scale(' + (slam * drift) + ', ' + (slam * drift * 1.45) + ')';
 
-      var bestOn = t >= 42.5 && t < 46.4;
-      bestBlock.style.opacity = bestOn ? easeOut(ramp(t, 42.5, 42.9)) : 0;
-      bestBlock.style.transform = 'translate(-50%, -50%) scale(' + (1 + 0.015 * (t - 42.5)) + ')';
+      var bestOn = t >= 39.0 && t < 42.4;
+      bestBlock.style.opacity = bestOn ? easeOut(ramp(t, 39.0, 39.4)) : 0;
+      bestBlock.style.transform = 'translate(-50%, -50%) scale(' + (1 + 0.015 * (t - 39.0)) + ')';
 
-      var brandOn = t >= 46.6;
-      brandBlock.style.opacity = brandOn ? easeOut(ramp(t, 46.6, 47.4)) : 0;
+      var brandOn = t >= 42.4;
+      brandBlock.style.opacity = brandOn ? easeOut(ramp(t, 42.4, 43.2)) : 0;
+      tagline.style.opacity = easeOut(ramp(t, 45.3, 45.9));
     }
 
     /* -- static -- */
@@ -380,6 +404,17 @@
     } catch (e) { /* ambience is optional */ }
   }
 
+  function thump() {
+    if (!audioCtx) return;
+    var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.frequency.value = 50;
+    var now = audioCtx.currentTime;
+    g.gain.setValueAtTime(0.18, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.4);
+  }
+
   function playStaticBurst() {
     if (!audioCtx) return;
     var len = Math.floor(audioCtx.sampleRate * 1.7);
@@ -400,7 +435,7 @@
     if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
   }
 
-  var startWall = 0, rafId = 0, spokenIdx = 0, staticFired = false;
+  var startWall = 0, rafId = 0, spokenIdx = 0, staticFired = false, lastBeat = -1;
 
   function tick() {
     var t = (performance.now() - startWall) / 1000;
@@ -414,7 +449,12 @@
       speak(VO[spokenIdx].text);
       spokenIdx++;
     }
-    if (!staticFired && t >= 51.5) { staticFired = true; playStaticBurst(); }
+    /* heartbeat builds under the strain, cuts when the promise lands */
+    if (t >= 17.5 && t < 38.9) {
+      var beat = Math.floor(t / 0.9);
+      if (beat !== lastBeat) { lastBeat = beat; thump(); }
+    }
+    if (!staticFired && t >= staticIn) { staticFired = true; playStaticBurst(); }
     render(t);
     rafId = requestAnimationFrame(tick);
   }
@@ -423,7 +463,7 @@
     overlay.classList.add('hidden');
     cancelAnimationFrame(rafId);
     stopAudio();
-    spokenIdx = 0; staticFired = false;
+    spokenIdx = 0; staticFired = false; lastBeat = -1;
     startDrone();
     if (window.speechSynthesis) speechSynthesis.getVoices(); // warm voice list
     startWall = performance.now();
