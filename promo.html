@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC — The Best Version of Yourself</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #viewport { position: relative; overflow: hidden; background: #000; }
+
+  /* 1080 x 1920 design space, scaled to fit */
+  #stage {
+    position: absolute; top: 0; left: 0;
+    width: 1080px; height: 1920px;
+    transform-origin: top left;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  .scene { position: absolute; inset: 0; opacity: 0; }
+
+  /* ---- Scene: dark intro ---- */
+  #sc-dark { background: radial-gradient(120% 90% at 50% 42%, #0b2018 0%, #050f0b 45%, #010302 100%); }
+  #glowmark { position: absolute; left: 50%; top: 44%; width: 460px; height: 340px; transform: translate(-50%, -50%); }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 45%, transparent 55%, rgba(0,0,0,0.75) 100%); }
+
+  /* ---- Scene: white room ---- */
+  #sc-white { background: linear-gradient(180deg, #ffffff 0%, #faf8f3 55%, #eae6da 100%); }
+  #room-inner { position: absolute; inset: 0; }
+  .orb {
+    position: absolute; left: 50%; top: 46%;
+    width: 340px; height: 340px; margin: -170px 0 0 -170px;
+    border-radius: 50%; z-index: 2;
+    background: radial-gradient(circle at 36% 32%, #ffef9e 0%, #ffdd55 38%, #f7c62e 68%, #e0ac14 100%);
+    box-shadow: 0 60px 90px -30px rgba(150, 110, 0, 0.35), inset -18px -28px 60px rgba(190, 140, 0, 0.35);
+  }
+  #bridge {
+    position: absolute; left: 50%; top: 46%;
+    height: 120px; margin-top: -60px;
+    background: #f9cd38;
+    border-radius: 60px; z-index: 1;
+  }
+
+  /* ---- Scene: ONE / brand (black) ---- */
+  #sc-black { background: #000; }
+  #one-word {
+    position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+    color: #f2f2f2; font-size: 430px; font-weight: 900; letter-spacing: -8px;
+    font-stretch: condensed; white-space: nowrap;
+  }
+  #best-block {
+    position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+    color: #f2f2f2; text-align: center; font-weight: 900; white-space: nowrap;
+  }
+  #best-block .l1 { font-size: 150px; letter-spacing: 2px; }
+  #best-block .l2 { font-size: 214px; letter-spacing: -2px; }
+  #best-block .l3 { font-size: 129px; letter-spacing: 6px; }
+  #brand-block {
+    position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+    color: #f2f2f2; text-align: center; white-space: nowrap;
+  }
+  #brand-block .mark { width: 300px; height: 210px; margin-bottom: 40px; }
+  #brand-block .name { font-size: 96px; font-weight: 800; letter-spacing: 14px; line-height: 1.25; }
+  #brand-block .url  { margin-top: 46px; font-size: 40px; font-weight: 400; letter-spacing: 6px; color: #9fb597; }
+
+  /* ---- Static ---- */
+  #sc-static { background: #000; }
+  #static-canvas { width: 100%; height: 100%; }
+
+  /* ---- Captions ---- */
+  #captions {
+    position: absolute; left: 50%; bottom: 210px; transform: translateX(-50%);
+    width: 940px; text-align: center; z-index: 50;
+  }
+  #captions span.line {
+    display: inline; background: rgba(0,0,0,0.82); color: #fff;
+    font-size: 46px; line-height: 1.62; font-weight: 500;
+    padding: 6px 18px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+
+  /* ---- Play overlay ---- */
+  #overlay {
+    position: absolute; inset: 0; z-index: 100;
+    background: rgba(0, 0, 0, 0.88);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px; cursor: pointer;
+  }
+  #overlay .mark { width: 220px; height: 160px; }
+  #overlay .t1 { color: #dff2a8; font-size: 40px; letter-spacing: 10px; font-weight: 700; }
+  #overlay .t2 { color: #888; font-size: 30px; letter-spacing: 2px; }
+  #overlay .btn {
+    margin-top: 20px; width: 140px; height: 140px; border-radius: 50%;
+    border: 4px solid #dff2a8; display: flex; align-items: center; justify-content: center;
+  }
+  #overlay .btn::after {
+    content: ''; margin-left: 12px;
+    border-left: 52px solid #dff2a8; border-top: 32px solid transparent; border-bottom: 32px solid transparent;
+  }
+  #overlay.hidden { display: none; }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <div class="scene" id="sc-dark">
+      <svg id="glowmark" viewBox="0 0 460 340">
+        <defs>
+          <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="14" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#glow)" fill="#dff2a8">
+          <path d="M 130 40 A 130 130 0 0 1 130 300 Z"/>
+          <path d="M 250 40 A 130 130 0 0 1 250 300 Z"/>
+        </g>
+      </svg>
+      <div id="vignette"></div>
+    </div>
+
+    <div class="scene" id="sc-white">
+      <div id="room-inner">
+        <div class="orb" id="orbA"></div>
+        <div class="orb" id="orbB"></div>
+        <div id="bridge"></div>
+      </div>
+    </div>
+
+    <div class="scene" id="sc-black">
+      <div id="one-word">ONE</div>
+      <div id="best-block">
+        <div class="l1">THE BEST</div>
+        <div class="l2">VERSION</div>
+        <div class="l3">OF YOURSELF</div>
+      </div>
+      <div id="brand-block">
+        <svg class="mark" viewBox="0 0 460 340">
+          <g filter="url(#glow)" fill="#dff2a8">
+            <path d="M 130 40 A 130 130 0 0 1 130 300 Z"/>
+            <path d="M 250 40 A 130 130 0 0 1 250 300 Z"/>
+          </g>
+        </svg>
+        <div class="name">PRESSURE<br>CALIBRATION</div>
+        <div class="url">pressurecalibration.io</div>
+      </div>
+    </div>
+
+    <div class="scene" id="sc-static">
+      <canvas id="static-canvas" width="270" height="480"></canvas>
+    </div>
+
+    <div id="captions"></div>
+  </div>
+
+  <div id="overlay">
+    <svg class="mark" viewBox="0 0 460 340">
+      <defs>
+        <filter id="glow2" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="14" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#glow2)" fill="#dff2a8">
+        <path d="M 130 40 A 130 130 0 0 1 130 300 Z"/>
+        <path d="M 250 40 A 130 130 0 0 1 250 300 Z"/>
+      </g>
+    </svg>
+    <div class="t1">PRESSURE CALIBRATION</div>
+    <div class="t2">Have you ever dreamt of a better version of yourself?</div>
+    <div class="btn"></div>
+    <div class="t2" style="font-size:24px; color:#666;">tap to play &middot; sound on</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DUR = 54.0;
+  var CAPTURE = /[?&]capture=1/.test(location.search);
+
+  /* ------------------------------------------------------------------ *
+   *  Timeline                                                           *
+   * ------------------------------------------------------------------ */
+
+  var VO = [
+    { t: 1.0,  text: "Have you ever dreamt of a better version of yourself?" },
+    { t: 7.8,  text: "More focused. More present. More in control." },
+    { t: 14.0, text: "You should try this new thing. It's called Pressure Calibration." },
+    { t: 20.5, text: "One single conversation unlocks what is already in you. Starting a new kind of leadership." },
+    { t: 28.0, text: "Releasing another version of yourself. The one who turns pressure into performance." },
+    { t: 35.0, text: "Remember. You are one. You can't escape from yourself. Everything comes from you." },
+    { t: 43.0, text: "This is simply the best version of yourself." },
+    { t: 47.0, text: "You just have to show up. Pressure Calibration." }
+  ];
+
+  var CAPTIONS = [
+    { t0: 1.0,  t1: 7.2,  lines: ["Have you ever dreamt", "of a better version of yourself?"] },
+    { t0: 7.8,  t1: 13.2, lines: ["More focused. More present.", "More in control."] },
+    { t0: 14.0, t1: 19.8, lines: ["You should try this new thing.", "It's called Pressure Calibration."] },
+    { t0: 20.5, t1: 24.3, lines: ["One single conversation unlocks", "what's already in you."] },
+    { t0: 24.3, t1: 27.4, lines: ["Starting a new kind of leadership."] },
+    { t0: 28.0, t1: 31.1, lines: ["Releasing another version of yourself."] },
+    { t0: 31.1, t1: 34.4, lines: ["The one who turns pressure", "into performance."] },
+    { t0: 35.0, t1: 38.6, lines: ["Remember. You are one.", "You can't escape from yourself."] },
+    { t0: 38.6, t1: 41.8, lines: ["Everything comes from you."] },
+    { t0: 43.0, t1: 46.2, lines: ["This is simply", "the best version of yourself."] },
+    { t0: 47.0, t1: 50.9, lines: ["You just have to show up."] }
+  ];
+
+  /* ------------------------------------------------------------------ *
+   *  DOM refs + layout                                                  *
+   * ------------------------------------------------------------------ */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var viewport = $('viewport'), stage = $('stage');
+  var scDark = $('sc-dark'), scWhite = $('sc-white'), scBlack = $('sc-black'), scStatic = $('sc-static');
+  var glowmark = $('glowmark'), roomInner = $('room-inner');
+  var orbA = $('orbA'), orbB = $('orbB'), bridge = $('bridge');
+  var oneWord = $('one-word'), bestBlock = $('best-block'), brandBlock = $('brand-block');
+  var captionsEl = $('captions'), overlay = $('overlay');
+  var staticCanvas = $('static-canvas'), staticCtx = staticCanvas.getContext('2d');
+
+  function layout() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var s = Math.min(w / 1080, h / 1920);
+    viewport.style.width = (1080 * s) + 'px';
+    viewport.style.height = (1920 * s) + 'px';
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', layout);
+  layout();
+
+  /* ------------------------------------------------------------------ *
+   *  Helpers                                                            *
+   * ------------------------------------------------------------------ */
+
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function ramp(t, a, b) { return clamp01((t - a) / (b - a)); }        // 0→1 over [a,b]
+  function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
+  function easeInOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+
+  /* ------------------------------------------------------------------ *
+   *  Render                                                             *
+   * ------------------------------------------------------------------ */
+
+  function render(t) {
+    /* -- scene visibility -- */
+    var whiteIn = 13.5, blackIn = 34.5, staticIn = 51.5, staticOut = 53.2;
+    scDark.style.opacity   = (t < whiteIn) ? 1 : 0;
+    scWhite.style.opacity  = (t >= whiteIn - 0.15 && t < blackIn) ? ramp(t, whiteIn - 0.15, whiteIn) : 0;
+    scBlack.style.opacity  = (t >= blackIn && t < staticIn) ? 1 : 0;
+    scStatic.style.opacity = (t >= staticIn && t < staticOut) ? 1 : 0;
+
+    /* -- dark intro: glowing mark, slow zoom, pulse -- */
+    if (t < whiteIn) {
+      var zoom = 0.92 + 0.13 * ramp(t, 0, whiteIn);
+      var pulse = 1 + 0.035 * Math.sin(t * 2.1);
+      var fadeIn = easeOut(ramp(t, 0.3, 2.2));
+      glowmark.style.opacity = fadeIn;
+      glowmark.style.transform = 'translate(-50%, -50%) scale(' + (zoom * pulse) + ')';
+    }
+
+    /* -- white room: orb life-cycle -- */
+    if (t >= whiteIn - 0.2 && t < blackIn) {
+      /* camera push-in during the "unlock" beat, back out for the split */
+      var cam = 1 + 0.5 * easeInOut(ramp(t, 20.0, 24.0)) - 0.5 * easeInOut(ramp(t, 26.0, 28.5));
+      roomInner.style.transform = 'scale(' + cam + ')';
+      roomInner.style.transformOrigin = '50% 46%';
+
+      var pop = easeOut(ramp(t, 13.6, 14.5));                       // orb pops in
+      var wob = 1 + 0.02 * Math.sin(t * 3.0);                       // idle breathing
+      var strain = 0.06 * easeInOut(ramp(t, 21.0, 26.5)) * (0.5 + 0.5 * Math.sin(t * 7.0)); // labour
+      var sep = 290 * easeInOut(ramp(t, 28.2, 31.5));               // mitosis separation
+      var settle = 1 - 0.12 * easeInOut(ramp(t, 28.2, 30.0));       // daughters slightly smaller
+
+      var sA = pop * (wob + strain) * settle;
+      orbA.style.transform = 'translateX(' + (-sep) + 'px) scale(' + sA + ')';
+      orbB.style.transform = 'translateX(' + sep + 'px) scale(' + (sep > 2 ? sA : 0) + ')';
+      orbB.style.opacity = sep > 2 ? 1 : 0;
+
+      /* connecting bridge thins out as the cells part */
+      if (sep > 8 && sep < 240) {
+        var thin = 1 - ramp(sep, 8, 240);
+        bridge.style.opacity = thin;
+        bridge.style.width = (sep * 2) + 'px';
+        bridge.style.marginLeft = (-sep) + 'px';
+        bridge.style.transform = 'scaleY(' + (0.15 + 0.55 * thin) + ')';
+      } else {
+        bridge.style.opacity = 0;
+      }
+    }
+
+    /* -- black: ONE → THE BEST VERSION OF YOURSELF → brand -- */
+    if (t >= blackIn && t < staticIn) {
+      var oneOn = t < 42.3;
+      var slam = 3.2 - 2.2 * easeOut(ramp(t, 34.5, 34.9));
+      var drift = 1 + 0.02 * (t - 35);
+      oneWord.style.opacity = oneOn ? 1 : 0;
+      oneWord.style.transform = 'translate(-50%, -50%) scale(' + (slam * drift) + ', ' + (slam * drift * 1.45) + ')';
+
+      var bestOn = t >= 42.5 && t < 46.4;
+      bestBlock.style.opacity = bestOn ? easeOut(ramp(t, 42.5, 42.9)) : 0;
+      bestBlock.style.transform = 'translate(-50%, -50%) scale(' + (1 + 0.015 * (t - 42.5)) + ')';
+
+      var brandOn = t >= 46.6;
+      brandBlock.style.opacity = brandOn ? easeOut(ramp(t, 46.6, 47.4)) : 0;
+    }
+
+    /* -- static -- */
+    if (t >= staticIn && t < staticOut) {
+      var img = staticCtx.createImageData(270, 480);
+      var seed = (Math.floor(t * 30) * 2654435761) >>> 0;
+      for (var i = 0; i < img.data.length; i += 4) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        var v = seed >>> 24;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      staticCtx.putImageData(img, 0, 0);
+    }
+
+    /* -- captions -- */
+    var html = '';
+    for (var c = 0; c < CAPTIONS.length; c++) {
+      var cap = CAPTIONS[c];
+      if (t >= cap.t0 && t < cap.t1) {
+        html = cap.lines.map(function (l) { return '<span class="line">' + l + '</span>'; }).join('<br>');
+        break;
+      }
+    }
+    captionsEl.innerHTML = html;
+  }
+
+  /* expose deterministic seek for headless capture */
+  window.__seek = function (t) { render(t); };
+  window.__duration = DUR;
+
+  /* ------------------------------------------------------------------ *
+   *  Live playback (voice + ambience via Web Audio / speechSynthesis)   *
+   * ------------------------------------------------------------------ */
+
+  var audioCtx = null, droneNodes = [];
+
+  function pickVoice() {
+    var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    var prefer = ['Samantha', 'Google US English', 'Microsoft Aria', 'Microsoft Zira', 'Victoria', 'Karen'];
+    for (var p = 0; p < prefer.length; p++) {
+      for (var v = 0; v < voices.length; v++) {
+        if (voices[v].name.indexOf(prefer[p]) !== -1) return voices[v];
+      }
+    }
+    for (var w = 0; w < voices.length; w++) {
+      if (/^en/i.test(voices[w].lang)) return voices[w];
+    }
+    return null;
+  }
+
+  function speak(text) {
+    if (!window.speechSynthesis) return;
+    var u = new SpeechSynthesisUtterance(text);
+    var voice = pickVoice();
+    if (voice) u.voice = voice;
+    u.rate = 0.92;
+    u.pitch = 1.0;
+    speechSynthesis.speak(u);
+  }
+
+  function startDrone() {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      [[52, 0.045], [104, 0.02]].forEach(function (cfg) {
+        var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.frequency.value = cfg[0];
+        g.gain.value = cfg[1];
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start();
+        droneNodes.push(osc, g);
+      });
+    } catch (e) { /* ambience is optional */ }
+  }
+
+  function playStaticBurst() {
+    if (!audioCtx) return;
+    var len = Math.floor(audioCtx.sampleRate * 1.7);
+    var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    var src = audioCtx.createBufferSource(), g = audioCtx.createGain();
+    g.gain.value = 0.22;
+    src.buffer = buf;
+    src.connect(g); g.connect(audioCtx.destination);
+    src.start();
+  }
+
+  function stopAudio() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    droneNodes.forEach(function (n) { try { n.disconnect(); } catch (e) {} });
+    droneNodes = [];
+    if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+  }
+
+  var startWall = 0, rafId = 0, spokenIdx = 0, staticFired = false;
+
+  function tick() {
+    var t = (performance.now() - startWall) / 1000;
+    if (t >= DUR) {
+      render(DUR - 0.05);
+      stopAudio();
+      overlay.classList.remove('hidden');
+      return;
+    }
+    while (spokenIdx < VO.length && t >= VO[spokenIdx].t) {
+      speak(VO[spokenIdx].text);
+      spokenIdx++;
+    }
+    if (!staticFired && t >= 51.5) { staticFired = true; playStaticBurst(); }
+    render(t);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function play() {
+    overlay.classList.add('hidden');
+    cancelAnimationFrame(rafId);
+    stopAudio();
+    spokenIdx = 0; staticFired = false;
+    startDrone();
+    if (window.speechSynthesis) speechSynthesis.getVoices(); // warm voice list
+    startWall = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  if (CAPTURE) {
+    overlay.classList.add('hidden');
+    render(0);
+  } else {
+    overlay.addEventListener('click', play);
+    render(0);
+  }
+})();
+</script>
+</body>
+</html>
